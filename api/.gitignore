@@ -1,0 +1,4 @@
+# Archivo .gitignore para proyectos Node.js
+node_modules/
+dist/
+coverage/

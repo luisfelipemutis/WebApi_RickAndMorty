@@ -1,0 +1,20 @@
+/* Contenedor imagenes principal */
+#ctn_personajes {
+    margin: 30px 100px 50px 100px;
+}
+
+#ctn_personajes_favoritos {
+    margin: 30px 100px 50px 100px;
+}
+
+/*Estilo para paginador*/
+#ctn_paginador {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 25px;
+}
+
+/* Estilo para titulo */
+.ctn-titulo {
+    margin: 30px 50px 0px 50px;
+}
