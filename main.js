@@ -8,6 +8,9 @@ const api_favorite_character = "http://localhost:3000"
 const id_usuario = 1;
 var paginaActual = 1;
 
+var pagMainActual;
+var isEventSearch = false;
+
 const traducciones = {
     "Alive": "Vivo",
     "Dead": "Muerto",
@@ -21,28 +24,39 @@ const traducciones = {
 
 // Petición inicial
 showContenedorMain("ctn_personajes_main");
-getPersonajesByPaginador(1);
 
 // Funciones
 function showContenedorMain(ctn) {
     const ctn_personajes_main = document.getElementById('ctn_personajes_main');
+    const ctn_personajes_search_main = document.getElementById('ctn_personajes_search_main');
     const ctn_personajes_favoritos_main = document.getElementById('ctn_personajes_favoritos_main');
+
     const btn_show_personajes = document.getElementById('btn_show_personajes')
     const btn_show_personajes_favoritos = document.getElementById('btn_show_personajes_favoritos')
 
     if (ctn == 'ctn_personajes_main') {
         ctn_personajes_main.style.display = 'block';
         ctn_personajes_favoritos_main.style.display = 'none';
+        ctn_personajes_search_main.style.display = 'none'
 
         btn_show_personajes.classList.add('active')
         btn_show_personajes_favoritos.classList.remove('active')
+        pagMainActual = 1;
+        getPersonajesByPaginador(1);
     } else if (ctn == 'ctn_favoritos_main') {
         ctn_personajes_main.style.display = 'none';
         ctn_personajes_favoritos_main.style.display = 'block'
+        ctn_personajes_search_main.style.display = 'none'
 
         btn_show_personajes.classList.remove('active')
         btn_show_personajes_favoritos.classList.add('active')
+        pagMainActual = 2;
         showPersonajesFavoritos()
+    } else if (ctn == 'ctn_personajes_search_main') {
+        ctn_personajes_main.style.display = 'none';
+        ctn_personajes_search_main.style.display = 'block';
+
+        btn_show_personajes.classList.remove('active')
     }
 }
 
@@ -130,8 +144,6 @@ function showTarjetaPersonaje(personaje) {
 
 async function agregarFavorito(id) {
     try {
-        console.log(`Agregando el id: ${id} a personajes favoritos..`)
-
         const res = await fetch(`${api_favorite_character}/addFavorito`, {
             method: 'POST',
             headers: {
@@ -244,6 +256,53 @@ async function eliminarPersonajeFavorito(id) {
 
     } catch (error) {
         showAlertError("Ocurrio un error eliminando personaje de favoritos..")
+    }
+}
+
+function search() {
+    if (pagMainActual === 1) {
+        if (!isEventSearch) { // Controlar los clic del botón por el usuario..
+            isEventSearch = true;
+            const value = document.getElementById('searchInput').value;
+
+            if (value && value.length >= 4) {
+                searchCharactersByValue(value);
+            } else {
+                showAlertError("Por favor ingrese un criterio de busqueda mayor o igual a 4 caracteres", "info")
+                setTimeout(() => {
+                    isEventSearch = false;
+                }, 2000);
+            }
+        }
+    }
+    return false;
+}
+
+async function searchCharactersByValue(value) {
+    try {
+        const res = await fetch(`${api_key_character}?name=${value}`)
+        const data = await res.json()
+
+        if (res.status == 200) {
+            document.getElementById('searchInput').value = "";
+            showContenedorMain("ctn_personajes_search_main");
+            const container = document.getElementById('ctn_personajes_search');
+            container.innerHTML = '';
+
+            data.results.forEach(personaje => {
+                container.innerHTML += showTarjetaPersonaje(personaje);
+            });
+        } else {
+            showAlertError(`No se encontraron resultados con el criterio de busqueda: ${value}`, "info");
+        }
+
+        setTimeout(() => {
+            isEventSearch = false;
+        }, 2000);
+    } catch {
+        setTimeout(() => {
+            isEventSearch = false;
+        }, 2000);
     }
 }
 

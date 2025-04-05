@@ -1,10 +1,14 @@
 /* Contenedor imagenes principal */
 #ctn_personajes {
-    margin: 30px 100px 50px 100px;
+    margin: 30px 150px 50px 150px;
 }
 
 #ctn_personajes_favoritos {
-    margin: 30px 100px 50px 100px;
+    margin: 30px 150px 50px 150px;
+}
+
+#ctn_personajes_search {
+    margin: 30px 150px 50px 150px;
 }
 
 /*Estilo para paginador*/
@@ -17,4 +21,9 @@
 /* Estilo para titulo */
 .ctn-titulo {
     margin: 30px 50px 0px 50px;
+}
+
+/* Buscador */
+.form_search>input {
+    width: 300px;
 }
