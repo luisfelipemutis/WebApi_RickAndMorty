@@ -27,36 +27,60 @@ showContenedorMain("ctn_personajes_main");
 
 // Funciones
 function showContenedorMain(ctn) {
+    // Sections characters..    
+    const section_main_personaje = document.getElementById('section_main');
+    const section_main_detail_character = document.getElementById('section_main_detail_character');
+
     const ctn_personajes_main = document.getElementById('ctn_personajes_main');
     const ctn_personajes_search_main = document.getElementById('ctn_personajes_search_main');
     const ctn_personajes_favoritos_main = document.getElementById('ctn_personajes_favoritos_main');
 
+    // buttons sections..
     const btn_show_personajes = document.getElementById('btn_show_personajes')
     const btn_show_personajes_favoritos = document.getElementById('btn_show_personajes_favoritos')
 
     if (ctn == 'ctn_personajes_main') {
+        showSectionMain(1, section_main_personaje, section_main_detail_character);
         ctn_personajes_main.style.display = 'block';
         ctn_personajes_favoritos_main.style.display = 'none';
-        ctn_personajes_search_main.style.display = 'none'
+        ctn_personajes_search_main.style.display = 'none';
 
-        btn_show_personajes.classList.add('active')
-        btn_show_personajes_favoritos.classList.remove('active')
+        btn_show_personajes.classList.add('btn-selected')
+        btn_show_personajes_favoritos.classList.remove('btn-selected')
+
         pagMainActual = 1;
         getPersonajesByPaginador(1);
     } else if (ctn == 'ctn_favoritos_main') {
+        showSectionMain(1, section_main_personaje, section_main_detail_character);
         ctn_personajes_main.style.display = 'none';
         ctn_personajes_favoritos_main.style.display = 'block'
-        ctn_personajes_search_main.style.display = 'none'
+        ctn_personajes_search_main.style.display = 'none';
 
-        btn_show_personajes.classList.remove('active')
-        btn_show_personajes_favoritos.classList.add('active')
+        btn_show_personajes_favoritos.classList.add('btn-selected')
+        btn_show_personajes.classList.remove('btn-selected')
+
         pagMainActual = 2;
         showPersonajesFavoritos()
     } else if (ctn == 'ctn_personajes_search_main') {
+        showSectionMain(1, section_main_personaje, section_main_detail_character);
         ctn_personajes_main.style.display = 'none';
+        ctn_personajes_favoritos_main.style.display = 'none'
         ctn_personajes_search_main.style.display = 'block';
 
-        btn_show_personajes.classList.remove('active')
+        pagMainActual = 3;
+    } else if ('section_main_detail_character') {
+        showSectionMain(2, section_main_personaje, section_main_detail_character);
+    }
+}
+
+function showSectionMain(id_section, section_main_personaje, section_main_detail_character) {
+    if (id_section == 1) {
+        console.log("1")
+        section_main_personaje.style.display = 'block';
+        section_main_detail_character.style.display = 'none';
+    } else {
+        section_main_personaje.style.display = 'none';
+        section_main_detail_character.style.display = 'block';
     }
 }
 
@@ -121,21 +145,35 @@ function showTarjetaPersonaje(personaje) {
     const { id, image, name, species, status, gender } = personaje
 
     return `
-    <div class="col">
-        <div class="card" >
-            <img src="${image}" class="card-img-top" alt="">
-
-            <div class="card-body" style="margin-top: 3000 px">
-                <h5 class="card-title">${name}</h5>
+     <div class="col">
+        <div class="card h-100 custom-character-card">
+            <img src="${image}" class="card-img-top custom-character-img" alt="${name}">
+            
+            <div class="card-body">
+                <h5 class="card-title text-center custom-character-name mb-3">${name}</h5>
+                
+                <div class="character-details">
+                    <div class="mb-2">
+                        <div class="custom-detail-label mb-1">Género</div>
+                        <div class="custom-detail-value">${traducciones[gender] || gender}</div>
+                    </div>
+                    
+                    <div class="mb-2">
+                        <div class="custom-detail-label mb-1">Estado</div>
+                        <div class="custom-detail-value custom-status-${status.toLowerCase()}">${traducciones[status] || status}</div>
+                    </div>
+                    
+                    <div class="mb-2">
+                        <div class="custom-detail-label mb-1">Especie</div>
+                        <div class="custom-detail-value">${traducciones[species] || species}</div>
+                    </div>
+                </div>
             </div>
-
-            <ul class="list-group list-group-flush">
-                <li class="list-group-item">Genero: ${traducciones[gender] || gender}</li>
-                <li class="list-group-item">Estado: ${traducciones[status] || status}</li>
-                <li class="list-group-item">Especie: ${traducciones[species] || species}</li>
-            </ul>
-            <div class="card-body text-end">
-                <a class="btn btn-primary" onclick="agregarFavorito(${id})">Agregar a favoritos</a>
+            
+            <div class="card-footer bg-transparent border-top-0 text-center pt-0">
+                <button class="btn custom-favorite-btn" onclick="agregarFavorito(${id})">
+                    <i class="bi bi-heart me-1"></i>Favorito
+                </button>
             </div>
         </div>
     </div>
@@ -211,20 +249,35 @@ function showTarjetaPersonajeFavorito(personaje) {
 
     return `
     <div class="col">
-        <div class="card" >
-            <img src="${image}" class="card-img-top" alt="">
+        <div class="card h-100 custom-character-card">
+            <img src="${image}" class="card-img-top custom-character-img" alt="${name}">
 
-            <div class="card-body" style="margin-top: 3000 px">
-                <h5 class="card-title">${name}</h5>
+            <div class="card-body">
+                <h5 class="card-title text-center custom-character-name">${name}</h5>
             </div>
 
-            <ul class="list-group list-group-flush">
-                <li class="list-group-item">Genero: ${traducciones[gender] || gender}</li>
-                <li class="list-group-item">Estado: ${traducciones[status] || status}</li>
-                <li class="list-group-item">Especie: ${traducciones[species] || species}</li>
-            </ul>
-            <div class="card-body text-end">
-                <a class="btn btn-danger" onclick="eliminarPersonajeFavorito(${id})">Eliminar de favoritos</a>
+            <div class="character-details px-3 pb-2">
+                <div class="mb-2">
+                    <div class="custom-detail-label">Género</div>
+                    <div class="custom-detail-value">${traducciones[gender] || gender}</div>
+                </div>
+
+                <div class="mb-2">
+                    <div class="custom-detail-label">Estado</div>
+                    <div class="custom-detail-value custom-status-${status.toLowerCase()}">
+                        ${traducciones[status] || status}</div>
+                </div>
+
+                <div class="mb-2">
+                    <div class="custom-detail-label">Especie</div>
+                    <div class="custom-detail-value">${traducciones[species] || species}</div>
+                </div>
+            </div>
+
+            <div class="card-footer bg-transparent border-top-0 text-center pt-0">
+                <button class="btn custom-delete-btn" onclick="eliminarPersonajeFavorito(${id})">
+                    <i class="bi bi-trash me-1"></i> Eliminar
+                </button>
             </div>
         </div>
     </div>
