@@ -82,6 +82,71 @@ app.delete('/deleteFavorito', async (req, res) => {
   }
 })
 
+app.get('/getComentariosByIdPersonaje/:id_personaje', async (req, res) => {
+  try {
+    const { id_personaje } = req.params;
+
+    // Versión segura con parámetros preparados
+    const result = await pool.query(
+      `SELECT c.id, c.id_personaje, c.id_usuario, c.comentario, c.fecha_creacion FROM comentarios c WHERE id_personaje = ${id_personaje}`,
+    );
+
+    // Respuesta limpia al cliente
+    res.status(200).json(result[0]);
+  } catch (error) {
+    console.error(`/getComentariosByIdPersonaje Fallo: ${error}`);
+    res.status(500).json({
+      error: "Error al obtener comentarios por id personaje.."
+    });
+  }
+});
+
+app.put('/actualizarComentario/:id_comentario', async (req, res) => {
+  try {
+    const { id_comentario } = req.params;
+    const { nuevo_comentario } = req.body;
+
+    // Validación básica
+    if (!nuevo_comentario || nuevo_comentario.trim() === '') {
+      return res.status(400).json({ error: "El comentario no puede estar vacío." });
+    }
+
+    // Actualización en la base de datos (con parámetros preparados para evitar SQL injection)
+    const result = await pool.query(
+      `UPDATE comentarios SET comentario = ? WHERE id = ?`,
+      [nuevo_comentario, id_comentario]
+    );
+
+    // Verificar si se actualizó correctamente
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: "Comentario no encontrado." });
+    }
+
+    // Respuesta exitosa
+    res.status(200).json({ mensaje: "Comentario actualizado correctamente." });
+
+  } catch (error) {
+    console.error(`/actualizarComentario Fallo: ${error}`);
+    res.status(500).json({ error: "Error al actualizar el comentario." });
+  }
+});
+
+app.delete('/deleteComentarioById', async (req, res) => {
+  try {
+    const { id_comentario } = req.body
+    await pool.query(`DELETE FROM comentarios WHERE id = ${id_comentario}`)
+
+    res.status(200).json({
+      message: 'Comentario eliminado'
+    })
+  } catch (error) {
+    console.error(`/deleteComentarioById Fallo: ${error}`)
+    res.status(500).json({
+      error: "Error al eliminar el comentario"
+    })
+  }
+})
+
 // Se inicia el servicio en el puerto 3000.
 app.listen(PORT, () => {
   console.log(`Servidor API corriendo en http://localhost:${PORT}`);

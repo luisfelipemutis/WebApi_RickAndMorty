@@ -70,12 +70,12 @@ function showContenedorMain(ctn) {
         pagMainActual = 3;
     } else if ('section_main_detail_character') {
         showSectionMain(2, section_main_personaje, section_main_detail_character);
+        pagMainActual = 4;
     }
 }
 
 function showSectionMain(id_section, section_main_personaje, section_main_detail_character) {
     if (id_section == 1) {
-        console.log("1")
         section_main_personaje.style.display = 'block';
         section_main_detail_character.style.display = 'none';
     } else {
@@ -145,9 +145,16 @@ function showTarjetaPersonaje(personaje) {
     const { id, image, name, species, status, gender } = personaje
 
     return `
-     <div class="col">
+    <div class="col">
         <div class="card h-100 custom-character-card">
-            <img src="${image}" class="card-img-top custom-character-img" alt="${name}">
+            <!-- Imagen con efecto click y hover -->
+            <div class="custom-img-container" onclick="mostrarSectionDetallePersonaje(${id})">
+                <img src="${image}" class="card-img-top custom-character-img" alt="${name}">
+                <div class="img-hover-effect">
+                    <i class="bi bi-eye-fill"></i>
+                    <span>Ver Detalles</span>
+                </div>
+            </div>
             
             <div class="card-body">
                 <h5 class="card-title text-center custom-character-name mb-3">${name}</h5>
@@ -250,31 +257,37 @@ function showTarjetaPersonajeFavorito(personaje) {
     return `
     <div class="col">
         <div class="card h-100 custom-character-card">
-            <img src="${image}" class="card-img-top custom-character-img" alt="${name}">
-
+            <!-- Imagen con efecto click y hover -->
+            <div class="custom-img-container" onclick="mostrarSectionDetallePersonaje(${id})">
+                <img src="${image}" class="card-img-top custom-character-img" alt="${name}">
+                <div class="img-hover-effect">
+                    <i class="bi bi-eye-fill"></i>
+                    <span>Ver Detalles</span>
+                </div>
+            </div>
+            
             <div class="card-body">
-                <h5 class="card-title text-center custom-character-name">${name}</h5>
+                <h5 class="card-title text-center custom-character-name mb-3">${name}</h5>
+                
+                <div class="character-details">
+                    <div class="mb-2">
+                        <div class="custom-detail-label mb-1">Género</div>
+                        <div class="custom-detail-value">${traducciones[gender] || gender}</div>
+                    </div>
+                    
+                    <div class="mb-2">
+                        <div class="custom-detail-label mb-1">Estado</div>
+                        <div class="custom-detail-value custom-status-${status.toLowerCase()}">${traducciones[status] || status}</div>
+                    </div>
+                    
+                    <div class="mb-2">
+                        <div class="custom-detail-label mb-1">Especie</div>
+                        <div class="custom-detail-value">${traducciones[species] || species}</div>
+                    </div>
+                </div>
             </div>
-
-            <div class="character-details px-3 pb-2">
-                <div class="mb-2">
-                    <div class="custom-detail-label">Género</div>
-                    <div class="custom-detail-value">${traducciones[gender] || gender}</div>
-                </div>
-
-                <div class="mb-2">
-                    <div class="custom-detail-label">Estado</div>
-                    <div class="custom-detail-value custom-status-${status.toLowerCase()}">
-                        ${traducciones[status] || status}</div>
-                </div>
-
-                <div class="mb-2">
-                    <div class="custom-detail-label">Especie</div>
-                    <div class="custom-detail-value">${traducciones[species] || species}</div>
-                </div>
-            </div>
-
-            <div class="card-footer bg-transparent border-top-0 text-center pt-0">
+            
+             <div class="card-footer bg-transparent border-top-0 text-center pt-0">
                 <button class="btn custom-delete-btn" onclick="eliminarPersonajeFavorito(${id})">
                     <i class="bi bi-trash me-1"></i> Eliminar
                 </button>
@@ -313,7 +326,7 @@ async function eliminarPersonajeFavorito(id) {
 }
 
 function search() {
-    if (pagMainActual === 1) {
+    if (pagMainActual === 1 || pagMainActual == 3) {
         if (!isEventSearch) { // Controlar los clic del botón por el usuario..
             isEventSearch = true;
             const value = document.getElementById('searchInput').value;
@@ -359,6 +372,225 @@ async function searchCharactersByValue(value) {
     }
 }
 
+function mostrarSectionDetallePersonaje(idPersonaje) {
+    showContenedorMain('section_main_detail_character');
+    showDetalleInformacionPersonaje(idPersonaje);
+    showComentariosDetallePersonaje(idPersonaje);
+}
+
+async function showDetalleInformacionPersonaje(idPersonaje) {
+    var personaje = await obtenerPersonajeById(idPersonaje);
+    if (personaje != null) {
+        const container = document.getElementById('character_info_container');
+        container.innerHTML = '';
+
+        const { id, image, name, species, status, gender, origin, location } = personaje
+
+        container.innerHTML += `
+        <!-- Columna de la imagen -->
+        <div class="col-lg-5 col-md-5 col-sm-6">
+            <div class="white-box text-center h-100">
+                <img src="${image}" 
+                        class="img-fluid detail-img" 
+                        alt="Rick Sanchez">
+            </div>
+        </div>
+        
+        <!-- Columna de información -->
+        <div class="col-lg-7 col-md-7 col-sm-6">
+            <h4 class="box-title mt-3 mt-md-5 title_info_personaje">${name}</h4>
+            <span class="per_estado d-flex align-items-center mb-3">
+                <span class="icon_estado_dead_alive icon_estado_color_${status.toLowerCase()} me-2"></span>
+                ${traducciones[status] || status} - ${traducciones[species] || species}
+            </span>
+
+            <h3 class="box-title mt-3 mt-md-5 title_info_personaje">Información</h3>
+    
+            <div class="section_detail_info mb-2">
+                <span class="text-gray">Género:</span>
+                <span class="detail-value">${traducciones[gender]}</span>
+            </div>
+    
+            <div class="section_detail_info mb-2">
+                <span class="text-gray">Lugar de origen:</span>
+                <span class="detail-value">${origin.name}</span>
+            </div>
+    
+            <div class="section_detail_info mb-2">
+                <span class="text-gray">Ubicación actual:</span>
+                <span class="detail-value">${location.name}</span>
+            </div>
+        </div>
+        `;
+    }
+
+}
+
+async function obtenerPersonajeById(idPersonaje) {
+    const res = await fetch(`${api_key_character}${idPersonaje}`)
+    const data = await res.json()
+
+    if (res.status != 200) {
+        showAlertError("Ocurrio un error..", "error")
+        return null;
+    } else {
+        return data;
+    }
+}
+
+async function showComentariosDetallePersonaje(idPersonaje) {
+    var comentarios = await obtenerComentariosByIdPersonaje(idPersonaje);
+
+    if (comentarios.length > 0) {
+
+        const container = document.getElementById('comments-list');
+        const countComentarios = document.getElementById('comment-count');
+
+        container.innerHTML = '';
+        countComentarios.textContent = comentarios.length;
+
+        comentarios.forEach(item => {
+            const { id, id_personaje, id_usuario, comentario, fecha_creacion } = item
+
+            container.innerHTML += `
+            <li class="comment-item mb-3 pb-3 border-bottom border-dark">
+            <div class="row g-3">
+                <div class="col-auto">
+                <img src="https://bootdey.com/img/Content/avatar/avatar7.png"
+                    class="comment-avatar rounded-circle border border-success"
+                    alt="Gigi Hadid">
+                </div>
+                <div class="col">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <h5 class="comment-author m-0">Abibi 975</h5>
+                    <span class="comment-date text-muted small">${formatearFechaAmigable(fecha_creacion)}</span>
+                </div>
+                <p class="comment-text mb-2">${comentario}</p>
+                <div class="comment-actions d-flex gap-2">
+                    <button class="btn btn-sm btn-outline-warning btn-editar" onclick="showModalEdicionComentario('${id}', '${comentario}', ${id_personaje})">Editar</button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="eliminarComentarioById(${id}, ${id_personaje})">Eliminar</button>
+                </div>
+                </div>
+            </div>
+            </li>
+            `
+        });
+    } else {
+        const container = document.getElementById('comments-list');
+        const countComentarios = document.getElementById('comment-count');
+        container.innerHTML = '';
+        countComentarios.textContent = 0;
+    }
+}
+
+async function obtenerComentariosByIdPersonaje(idPersonaje) {
+    const res = await fetch(`${api_favorite_character}/getComentariosByIdPersonaje/${idPersonaje}`)
+    const data = await res.json()
+
+    if (res.status != 200) {
+        showAlertError("Ocurrio un error..", "error")
+        return null;
+    } else {
+        return data;
+    }
+}
+
+// Función GLOBAL para mostrar el modal
+function showModalEdicionComentario(id, comentario, id_personaje) {
+    // Escapar comillas simples en el texto para evitar errores
+    const textoEscapado = comentario.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+
+    // Llenar los campos del modal
+    document.getElementById('comentarioId').value = id;
+    document.getElementById('textoComentario').value = comentario;
+    document.getElementById('idPersonaje').value = id_personaje;
+
+    // Mostrar el modal usando Bootstrap
+    const modal = new bootstrap.Modal(document.getElementById('modalEditarComentario'));
+    modal.show();
+}
+
+async function cancelarEdicionComentarioPersonaje() {
+    // 2. Cierra el modal
+    const modal = bootstrap.Modal.getInstance(document.getElementById('modalEditarComentario'));
+    modal.hide();
+}
+
+async function guardarEdicionComentarioPersonaje() {
+    try {
+        const idPersonaje = document.getElementById("idPersonaje").value;
+        const idComentario = document.getElementById("comentarioId").value;
+        const nuevoComentario = document.getElementById("textoComentario").value;
+
+        const res = await fetch(`${api_favorite_character}/actualizarComentario/${idComentario}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                nuevo_comentario: nuevoComentario,
+            })
+        })
+
+        if (res.status == 200) {
+            showComentariosDetallePersonaje(idPersonaje);
+            showAlertError('Se editado el comentario con exito', "success");
+            const modal = bootstrap.Modal.getInstance(document.getElementById('modalEditarComentario'));
+            modal.hide();
+        } else {
+            showAlertError("No se logro editar el comentario..", "warning")
+            const modal = bootstrap.Modal.getInstance(document.getElementById('modalEditarComentario'));
+            modal.hide();
+        }
+    } catch (error) {
+        showAlertError("Ocurrio un error..", "error")
+        const modal = bootstrap.Modal.getInstance(document.getElementById('modalEditarComentario'));
+        modal.hide();
+    }
+}
+
+async function eliminarComentarioById(idComentario, idPersonaje) {
+    try {
+        const res = await fetch(`${api_favorite_character}/deleteComentarioById`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                id_comentario: idComentario,
+            })
+        })
+        const data = await res.json()
+
+        if (res.status === 200) {
+            showAlertError('Se ha eliminado comentario con exito', "success");
+            showComentariosDetallePersonaje(idPersonaje);
+        } else {
+            showAlertError(data.error, "warning");
+        }
+
+    } catch (error) {
+        showAlertError("Ocurrio un error..", "error")
+    }
+}
+
+/* Función para formatear la fecha */
+function formatearFechaAmigable(fechaISO) {
+    const fecha = new Date(fechaISO);
+    const dias = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+    const meses = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+    const diaSemana = dias[fecha.getDay()];
+    const dia = fecha.getDate();
+    const mes = meses[fecha.getMonth()];
+    const año = fecha.getFullYear();
+    const horas = fecha.getHours().toString().padStart(2, '0');
+    const minutos = fecha.getMinutes().toString().padStart(2, '0');
+
+    return `${diaSemana}, ${dia} de ${mes} de ${año}`;
+}
+
+/* Función para mostrar una alerta */
 function showAlertError(message, icon) {
     Swal.fire({
         position: "top-center",

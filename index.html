@@ -118,105 +118,49 @@
         <div class="container">
             <div class="card card_detail_personaje">
                 <div class="card-body">
-                    <div class="row ">
-                        <div class="col-lg-5 col-md-5 col-sm-6">
-                            <div class="white-box text-center"><img
-                                    src="https://www.bootdey.com/image/430x600/00CED1/000000" class="img-responsive">
-                            </div>
-                        </div>
-                        <div class="col-lg-7 col-md-7 col-sm-6">
-                            <h4 class="box-title mt-5 title_info_personaje">Rick Sanchez</h4>
-                            <span class="per_estado">
-                                <span class="icon_estado_dead_alive icon_estado_color_alive"></span>
-                                Vivo - Humano
-                            </span>
-
-                            <h3 class="box-title mt-5 title_info_personaje">Información</h3>
-
-                            <div class="section_detail_info">
-                                <span class="text-gray">Genero:</span>
-                                <a target="_blank" class="externalLink__ExternalLink-sc-1lixk38-0 ffGNdR">
-                                    Female
-                                </a>
-                            </div>
-
-                            <div class="section_detail_info">
-                                <span class="text-gray">Lugar de origen:</span>
-                                <a target="_blank" class="externalLink__ExternalLink-sc-1lixk38-0 ffGNdR">
-                                    Interdimensional Cable
-                                </a>
-                            </div>
-
-                            <div class="section_detail_info">
-                                <span class="text-gray">Ubicación actual:</span>
-                                <a target="_blank" class="externalLink__ExternalLink-sc-1lixk38-0 ffGNdR">
-                                    Interdimensional Cable
-                                </a>
-                            </div>
-                        </div>
-
-
-                        <div class="card card_detail_comentarios">
-                            <div class="header p-3">
-                                <h2 class="m-0">Comentarios: 3</h2>
-                            </div>
-                            <div class="p-3">
-                                <ul class="list-unstyled mb-0">
-                                    <!-- Comentario 1 -->
-                                    <li class="comment-item mb-3 pb-3 border-bottom border-dark">
-                                        <div class="row g-3">
-                                            <div class="col-auto">
-                                                <img src="https://bootdey.com/img/Content/avatar/avatar7.png"
-                                                    class="comment-avatar rounded-circle border border-success"
-                                                    alt="Gigi Hadid">
-                                            </div>
-                                            <div class="col">
-                                                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                                                    <h5 class="comment-author m-0">Gigi Hadid</h5>
-                                                    <span class="comment-date text-muted small">Mar 09 2018</span>
-                                                </div>
-                                                <p class="comment-text mb-2">Why are there so many tutorials on how to
-                                                    decouple WordPress? how fast and easy it is to get it running (and
-                                                    keep it running!) and its massive ecosystem.</p>
-                                                <div class="comment-actions d-flex gap-2">
-                                                    <button class="btn btn-sm btn-outline-warning">Editar</button>
-                                                    <button class="btn btn-sm btn-outline-danger">Eliminar</button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </li>
-
-                                    <!-- Comentario 2 -->
-                                    <li class="comment-item mb-3 pb-3 border-bottom border-dark">
-                                        <div class="row g-3">
-                                            <div class="col-auto">
-                                                <img src="https://bootdey.com/img/Content/avatar/avatar3.png"
-                                                    class="comment-avatar rounded-circle border border-success"
-                                                    alt="Christian Louboutin">
-                                            </div>
-                                            <div class="col">
-                                                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                                                    <h5 class="comment-author m-0">Christian Louboutin</h5>
-                                                    <span class="comment-date text-muted small">Mar 12 2018</span>
-                                                </div>
-                                                <p class="comment-text mb-2">Great tutorial but few issues with it? If i
-                                                    try open post i get following errors. Please can you help me?</p>
-                                                <div class="comment-actions d-flex gap-2">
-                                                    <button class="btn btn-sm btn-outline-warning">Editar</button>
-                                                    <button class="btn btn-sm btn-outline-danger">Eliminar</button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-
+                    <div id="character_info_container" class="row align-items-start">
+                        <!-- La información se cargara dinamicamente aquí. -->
                     </div>
+
+                    <div id="card_detail_comentarios" class="card card_detail_comentarios mt-4">
+                        <div class="header p-3">
+                            <h2 class="m-0">Comentarios: <span id="comment-count">0</span></h2>
+                        </div>
+                        <div class="p-3">
+                            <ul id="comments-list" class="list-unstyled mb-0">
+                                <!-- Los comentarios se cargarán aquí dinámicamente -->
+                            </ul>
+                        </div>
+                    </div>
+
+
                 </div>
             </div>
         </div>
     </section>
+
+    <!-- Modal de edición (fijo en el HTML principal) -->
+    <div class="modal fade" id="modalEditarComentario" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Editar comentario</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="idPersonaje" name="idPersonaje">
+                    <input type="hidden" id="comentarioId">
+                    <textarea class="form-control" id="textoComentario" rows="3"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"
+                        onclick="cancelarEdicionComentarioPersonaje()">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="btnGuardarCambios"
+                        onclick="guardarEdicionComentarioPersonaje()">Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- ////////////////////////////////////////////////////////////////////////////////////////////////// -->
     <script src="main.js"></script>
