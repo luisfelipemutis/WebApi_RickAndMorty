@@ -10,6 +10,30 @@ npm install express mysql2 cors
 # Iniciar servidor
 node server.js
 
+# Correr el proyecto en modo dev - configurando el perfil.
+npm run dev
+
+
+
+## Funciones para usuario.
+
+## Registro de usuario.
+# Registro de usuario por rol.
+
+## Sesión.
+# Iniciar sesión
+# Cerrar sesión
+
+
+
+### Funciones para el usuario - Admin
+# Crear personaje
+# Eliminar personaje
+# Editar perosonaje (PATCH)
+
+### Funciones para el usuario - Aplicacion
+# Agregar personaje favorito.
+# Eliminar personaje favorito.
 
 
 

@@ -1,16 +1,11 @@
-//const characterService = require('../services/characterService');
+const personajeService = require('../services/personajeService');
 
 const getAllPersonajes = async (req, res, next) => {
     try {
-        const error = new Error('ID invalido');
-    error.status = 400;
-    return next(error);
-    
-        console.log(sdss)
-        //const characters = await characterService.getAllCharacters();
-        res.status(200).json("characters");
+        const personajes = await personajeService.getAllPersonajes();
+        res.json(personajes);
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        next(error);
     }
 };
 
