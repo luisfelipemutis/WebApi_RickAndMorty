@@ -1,0 +1,19 @@
+//const characterService = require('../services/characterService');
+
+const getAllPersonajes = async (req, res, next) => {
+    try {
+        const error = new Error('ID invalido');
+    error.status = 400;
+    return next(error);
+    
+        console.log(sdss)
+        //const characters = await characterService.getAllCharacters();
+        res.status(200).json("characters");
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+module.exports = {
+    getAllPersonajes
+};
