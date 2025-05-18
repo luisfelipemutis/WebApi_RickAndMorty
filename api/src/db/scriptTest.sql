@@ -14,7 +14,7 @@ select * from rol_usuario;
 select * from usuario;
 
 select * from personaje_favorito;
-
+desc personaje;
 /*
 drops
 delete from personaje_favorito;
@@ -73,7 +73,7 @@ INSERT INTO `usuario` (`nombre_usu`, `apellido_usu`, `correo_usu`, `telefono`, `
 Inserts personajes favoritos.
 */
 
-INSERT INTO `personaje_favorito` (`id_personaje`, `id_usuario`) VALUES ('1', '2');
+INSERT INTO `personaje_favorito` (`id_personaje`, `id_usuario`) VALUES ('2', '3');
 
 
 
