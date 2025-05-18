@@ -13,4 +13,26 @@ const getPersonajeById = async (id) => {
     return rows[0];
 };
 
-module.exports = { getAllPersonajes, getPersonajeById };
+const crearPersonaje = async ({ nombre_per, especie_per, imagen_per, id_estado_personaje, id_genero_personaje }) => {
+    const query = `
+        INSERT INTO personaje (nombre_per, especie_per, imagen_per, id_estado_personaje, id_genero_personaje)
+        VALUES (?, ?, ?, ?, ?)
+    `;
+    const [result] = await db.query(query, [nombre_per, especie_per, imagen_per, id_estado_personaje, id_genero_personaje]);
+    return result;
+};
+
+const updatePersonajeById = async (id, dataBD) => {
+    const campos = Object.keys(dataBD);
+    const valores = Object.values(dataBD);
+    const setQuery = campos.map(campo => `${campo} = ?`).join(', ');
+    const query = `UPDATE personaje SET ${setQuery} WHERE id_per = ?`;
+    const [resultado] = await db.query(query, [...valores, id]);
+    return resultado;
+};
+
+const deletePersonajeById = async (id) => {
+    await db.query('DELETE FROM personaje WHERE id_per = ?', [id]);
+};
+
+module.exports = { getAllPersonajes, getPersonajeById, crearPersonaje, updatePersonajeById, deletePersonajeById };
