@@ -5,4 +5,9 @@ const getAllPersonajes = async () => {
     return personajes;
 };
 
-module.exports = { getAllPersonajes };
+const getPersonajeById = async (id) => {
+    const personaje = await personajeModel.getPersonajeById(id);
+    return personaje;
+};
+
+module.exports = { getAllPersonajes, getPersonajeById };

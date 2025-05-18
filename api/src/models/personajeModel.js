@@ -5,4 +5,12 @@ const getAllPersonajes = async () => {
     return rows;
 };
 
-module.exports = { getAllPersonajes };
+const getPersonajeById = async (id) => {
+    const [rows] = await db.execute(
+        'SELECT * FROM personaje WHERE id_per = ?',
+        [id]
+    );
+    return rows[0];
+};
+
+module.exports = { getAllPersonajes, getPersonajeById };
