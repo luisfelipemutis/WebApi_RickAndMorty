@@ -1,8 +1,12 @@
 const express = require('express');
 const router = express.Router();
 const usuarioController = require('../controllers/usuarioController');
+const { verificarToken, permitirRoles } = require('../middlewares/auth');
 
-router.get('/', usuarioController.getAllUsuarios);
-//router.get('/:id', characterController.getCharacterById);
+router.get('/', verificarToken, permitirRoles('Admin'), usuarioController.getAllUsuarios);
+router.get('/:id', verificarToken, permitirRoles('Admin'), usuarioController.getUsuarioPorId);
+
+router.patch('/:id', verificarToken, permitirRoles('Admin'), usuarioController.updateUsuarioById);
+router.post('/', verificarToken, permitirRoles('Admin'), usuarioController.crearUsuario)
 
 module.exports = router;

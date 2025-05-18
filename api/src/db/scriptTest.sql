@@ -1,5 +1,11 @@
 use db_rickandmorty;
 
+/*
+SET SQL_SAFE_UPDATES = 0;
+-- Your update/delete statement here
+SET SQL_SAFE_UPDATES = 1;
+*/
+
 select * from genero_personaje;
 select * from estado_personaje;
 select * from personaje;
@@ -8,6 +14,12 @@ select * from rol_usuario;
 select * from usuario;
 
 select * from personaje_favorito;
+
+/*
+drops
+delete from personaje_favorito;
+*/
+
 
 /*
 Inserts genero
