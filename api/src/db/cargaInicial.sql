@@ -1,25 +1,4 @@
-use db_rickandmorty;
-
-/*
-SET SQL_SAFE_UPDATES = 0;
--- Your update/delete statement here
-SET SQL_SAFE_UPDATES = 1;
-*/
-
-select * from genero_personaje;
-select * from estado_personaje;
-select * from personaje;
-
-select * from rol_usuario;
-select * from usuario;
-
-select * from personaje_favorito;
-desc personaje;
-/*
-drops
-delete from personaje_favorito;
-*/
-
+USE `db_rickandmorty`;
 
 /*
 Inserts genero
@@ -61,20 +40,28 @@ INSERT INTO `rol_usuario` (`nombre_rol`, `descripcion_rol`) VALUES ('Admin', 'Us
 INSERT INTO `rol_usuario` (`nombre_rol`, `descripcion_rol`) VALUES ('Aplicacion', 'Usuario con permisos gestionar lista de personajes favoritos');
 
 /*
-Inserts usuario
+Inserta un único administrador: usuario admin, contraseña 1234 (hash bcrypt).
 */
 
-INSERT INTO `usuario` (`nombre_usu`, `apellido_usu`, `correo_usu`, `telefono`, `username`, `password`, `rol_usuario`) 
-	VALUES ('Admin', '', 'Admin@gmail.com', '', 'admin123', 'root123', 1);
-INSERT INTO `usuario` (`nombre_usu`, `apellido_usu`, `correo_usu`, `telefono`, `username`, `password`, `rol_usuario`) 
-	VALUES ('User1', 'Sanchez', 'User1Sanchez@gmail.com', '123456789', 'userApp123', 'root123', 2);
+INSERT INTO `usuario` (`nombre_usu`, `apellido_usu`, `correo_usu`, `telefono`, `username`, `password`, `rol_usuario`)
+SELECT 'Administrador', 'Sistema', 'admin@rickandmorty.local', '0000000000', 'admin',
+       '$2b$10$TpBatl/fjwAldkd.BRi2Ju8MEyQVFocJH5uLjGSCZodsgy7XXXIoC', r.`id_rol_usuario`
+FROM `rol_usuario` r
+WHERE r.`nombre_rol` = 'Admin'
+  AND NOT EXISTS (SELECT 1 FROM `usuario` WHERE `username` = 'admin')
+ORDER BY r.`id_rol_usuario`
+LIMIT 1;
+
+/*
+Inserta un comentario para el primer personaje (Rick Sanchez, id 1).
+*/
+INSERT INTO `comentarios` (`id_personaje`, `id_usuario`, `comentario`)
+	VALUES (1, 1, 'Rick Sanchez es el mejor personaje.');
 
 /*
 Inserts personajes favoritos.
 */
 
-INSERT INTO `personaje_favorito` (`id_personaje`, `id_usuario`) VALUES ('2', '3');
-
-
+INSERT INTO `personaje_favorito` (`id_personaje`, `id_usuario`) VALUES ('2', '1');
 
 

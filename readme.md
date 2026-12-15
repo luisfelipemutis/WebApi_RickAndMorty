@@ -20,15 +20,16 @@ La app permite:
 - Listar personajes de Rick and Morty por paginas.
 - Buscar personajes por nombre.
 - Ver detalle de un personaje.
+- Crear una cuenta con rol `Aplicacion` e iniciar/cerrar sesión.
 - Agregar y eliminar personajes favoritos.
-- Ver, editar y eliminar comentarios asociados a un personaje.
+- Agregar comentarios y gestionar los propios; el administrador puede eliminar cualquiera.
 
 ## Como funciona (flujo general)
 
 1. El frontend consulta personajes y detalle directamente desde:
 	 - `https://rickandmortyapi.com/api/character`
-2. Para favoritos y comentarios, el frontend llama la API local en:
-	 - `http://localhost:3000`
+2. Para autenticación, favoritos y comentarios, el frontend llama la API local en:
+	 - `http://localhost:3001`
 3. La API local guarda y consulta datos en MySQL (base `db_rickandmorty`).
 
 ## Estructura principal
@@ -37,16 +38,16 @@ La app permite:
 - `main.js`: logica de UI, consumo de API publica y API local.
 - `style.css`: estilos.
 - `api/server.js`: API local simple usada actualmente por el frontend.
-- `api/index.js` + `api/src/*`: API modular (rutas, controladores, servicios, modelos) orientada a autenticacion y roles.
+- `api/index.js` + `api/src/*`: API modular adicional (rutas, controladores, servicios y modelos).
 - `api/src/db/init.sql`: esquema base de BD de la API modular.
-- `api/src/db/scriptTest.sql`: inserts y consultas de prueba.
+- `api/src/db/cargaInicial.sql`: datos iniciales de la aplicación (roles, personajes, usuario administrador y ejemplos).
 
 ## Importante sobre el backend
 
 En este repositorio existen dos entradas de backend:
 
 - `api/server.js` (legacy/simple):
-	- Expone endpoints como `/addFavorito`, `/getIdsFavoritos`, `/getComentariosByIdPersonaje/:id`.
+	- Expone endpoints como `/addFavorito`, `/getIdsFavoritos`, `/getComentariosByIdPersonaje/:id` y `/addComentario`.
 	- Es la que consume el frontend actual (`main.js`).
 
 - `api/index.js` (modular):
@@ -65,32 +66,13 @@ Si quieres ejecutar la web tal como esta hoy, debes levantar `api/server.js`.
 
 ### 1) Configurar base de datos
 
-1. Crear la base de datos `db_rickandmorty` en MySQL.
-2. Ajustar credenciales de MySQL segun tu entorno en:
-	 - `api/server.js` (host, user, password, database).
-3. Crear tablas necesarias para la API que usa el frontend (`server.js`):
+1. Ejecutar `api/src/db/init.sql` para crear el esquema `db_rickAndMorty` y sus tablas.
+2. Ejecutar una sola vez `api/src/db/cargaInicial.sql` para cargar los roles, los datos iniciales y el usuario administrador.
+3. Ajustar las credenciales de MySQL en `api/server.js` (host, usuario, contraseña y base de datos).
 
-```sql
-USE db_rickandmorty;
+`cargaInicial.sql` es el único script de datos iniciales; no lo ejecutes de nuevo sobre una base ya cargada porque incluye inserciones de ejemplo.
 
-CREATE TABLE IF NOT EXISTS favoritos (
-	id_usuario INT NOT NULL,
-	id_personaje INT NOT NULL,
-	fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-	UNIQUE KEY uk_favorito (id_usuario, id_personaje)
-);
-
-CREATE TABLE IF NOT EXISTS comentarios (
-	id INT NOT NULL AUTO_INCREMENT,
-	id_personaje INT NOT NULL,
-	id_usuario INT NOT NULL,
-	comentario VARCHAR(500) NOT NULL,
-	fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-	PRIMARY KEY (id)
-);
-```
-
-Nota: `api/src/db/init.sql` crea tablas de la API modular (por ejemplo `personaje_favorito`), que no coincide 1:1 con los nombres usados en `api/server.js` (`favoritos`, `comentarios`).
+`api/server.js` usa las tablas `personaje_favorito`, `comentarios`, `usuario` y `rol_usuario` definidas en `init.sql`. El administrador inicial es `admin` con contraseña `1234`; la contraseña se guarda como hash bcrypt. Los registros nuevos siempre reciben el rol `Aplicacion`. Configura `JWT_SECRET` en `api/.env` antes de desplegar; el valor de desarrollo del código no debe usarse en producción.
 
 ### 2) Instalar dependencias del backend
 
@@ -110,7 +92,7 @@ node server.js
 
 Debe quedar disponible en:
 
-- `http://localhost:3000/status`
+- `http://localhost:3001/status`
 
 ### 4) Levantar frontend
 
@@ -124,9 +106,12 @@ Recomendado: usar un servidor estatico local (Live Server, http-server, etc.) pa
 - `GET /getIdsFavoritos`
 - `POST /addFavorito`
 - `DELETE /deleteFavorito`
+- `POST /register` (crea un usuario con rol `Aplicacion`)
+- `POST /login` (devuelve token JWT y datos del usuario)
 - `GET /getComentariosByIdPersonaje/:id_personaje`
-- `PUT /actualizarComentario/:id_comentario`
-- `DELETE /deleteComentarioById`
+- `POST /addComentario` (requiere token; el usuario se toma de la sesión)
+- `PUT /actualizarComentario/:id_comentario` (requiere token; usuario `Aplicacion` solo edita el propio)
+- `DELETE /deleteComentarioById` (requiere token; usuario `Aplicacion` elimina el propio y `Admin` cualquiera)
 
 ## Tecnologias
 

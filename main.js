@@ -2,10 +2,13 @@ console.log("Welcome to web Rick and Morty");
 
 // Api´s
 const api_key_character = "https://rickandmortyapi.com/api/character/"
-const api_favorite_character = "http://localhost:3000"
+const api_favorite_character = "http://localhost:3001"
 
-// Constantes
-const id_usuario = 1;
+// Sesión y estado de navegación.
+const AUTH_STORAGE_KEY = 'rickAndMortySesion';
+let usuarioActual = null;
+let tokenSesion = null;
+let personajeDetalleActual = null;
 var paginaActual = 1;
 
 var pagMainActual;
@@ -196,7 +199,7 @@ async function agregarFavorito(id) {
             },
             body: JSON.stringify({
                 id_personaje: id,
-                id_usuario: id_usuario
+                id_usuario: usuarioActual?.id || 1
             })
         })
 
@@ -308,7 +311,7 @@ async function eliminarPersonajeFavorito(id) {
             },
             body: JSON.stringify({
                 id_personaje: id,
-                id_usuario: id_usuario
+                id_usuario: usuarioActual?.id || 1
             })
         })
         const data = await res.json()
@@ -373,6 +376,8 @@ async function searchCharactersByValue(value) {
 }
 
 function mostrarSectionDetallePersonaje(idPersonaje) {
+    personajeDetalleActual = Number(idPersonaje);
+    document.getElementById('nuevo-comentario').value = '';
     showContenedorMain('section_main_detail_character');
     showDetalleInformacionPersonaje(idPersonaje);
     showComentariosDetallePersonaje(idPersonaje);
@@ -439,67 +444,135 @@ async function obtenerPersonajeById(idPersonaje) {
 }
 
 async function showComentariosDetallePersonaje(idPersonaje) {
-    var comentarios = await obtenerComentariosByIdPersonaje(idPersonaje);
+    const container = document.getElementById('comments-list');
+    const countComentarios = document.getElementById('comment-count');
+    const comentarios = await obtenerComentariosByIdPersonaje(idPersonaje);
 
-    if (comentarios.length > 0) {
+    container.replaceChildren();
+    countComentarios.textContent = comentarios.length;
 
-        const container = document.getElementById('comments-list');
-        const countComentarios = document.getElementById('comment-count');
-
-        container.innerHTML = '';
-        countComentarios.textContent = comentarios.length;
-
-        comentarios.forEach(item => {
-            const { id, id_personaje, id_usuario, comentario, fecha_creacion } = item
-
-            container.innerHTML += `
-            <li class="comment-item mb-3 pb-3 border-bottom border-dark">
-            <div class="row g-3">
-                <div class="col-auto">
-                <img src="https://bootdey.com/img/Content/avatar/avatar7.png"
-                    class="comment-avatar rounded-circle border border-success"
-                    alt="Gigi Hadid">
-                </div>
-                <div class="col">
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                    <h5 class="comment-author m-0">Abibi 975</h5>
-                    <span class="comment-date text-muted small">${formatearFechaAmigable(fecha_creacion)}</span>
-                </div>
-                <p class="comment-text mb-2">${comentario}</p>
-                <div class="comment-actions d-flex gap-2">
-                    <button class="btn btn-sm btn-outline-warning btn-editar" onclick="showModalEdicionComentario('${id}', '${comentario}', ${id_personaje})">Editar</button>
-                    <button class="btn btn-sm btn-outline-danger" onclick="eliminarComentarioById(${id}, ${id_personaje})">Eliminar</button>
-                </div>
-                </div>
-            </div>
-            </li>
-            `
-        });
-    } else {
-        const container = document.getElementById('comments-list');
-        const countComentarios = document.getElementById('comment-count');
-        container.innerHTML = '';
-        countComentarios.textContent = 0;
+    if (comentarios.length === 0) {
+        const emptyMessage = document.createElement('li');
+        emptyMessage.className = 'comment-empty';
+        emptyMessage.textContent = 'Todavía no hay comentarios. ¡Sé el primero en comentar!';
+        container.appendChild(emptyMessage);
+        return;
     }
+
+    comentarios.forEach(item => {
+        const { id, id_personaje, comentario, fecha_creacion } = item;
+        const listItem = document.createElement('li');
+        listItem.className = 'comment-item';
+
+        const row = document.createElement('div');
+        row.className = 'row g-3';
+        const avatarColumn = document.createElement('div');
+        avatarColumn.className = 'col-auto';
+        const avatar = document.createElement('img');
+        avatar.src = 'https://bootdey.com/img/Content/avatar/avatar7.png';
+        avatar.className = 'comment-avatar rounded-circle border border-success';
+        avatar.alt = 'Avatar de usuario';
+        avatarColumn.appendChild(avatar);
+
+        const contentColumn = document.createElement('div');
+        contentColumn.className = 'col';
+        const heading = document.createElement('div');
+        heading.className = 'd-flex flex-wrap align-items-center gap-2 mb-2';
+        const author = document.createElement('h5');
+        author.className = 'comment-author m-0';
+        author.textContent = item.username || `Usuario ${item.id_usuario}`;
+        const date = document.createElement('span');
+        date.className = 'comment-date text-muted small';
+        date.textContent = formatearFechaAmigable(fecha_creacion);
+        heading.append(author, date);
+
+        const text = document.createElement('p');
+        text.className = 'comment-text mb-2';
+        text.textContent = comentario;
+
+        const actions = document.createElement('div');
+        actions.className = 'comment-actions d-flex gap-2';
+        const esPropietarioAplicacion = usuarioActual?.rol === 'Aplicacion'
+            && Number(usuarioActual.id) === Number(item.id_usuario);
+        const esAdmin = usuarioActual?.rol === 'Admin';
+
+        if (esPropietarioAplicacion) {
+            const editButton = document.createElement('button');
+            editButton.type = 'button';
+            editButton.className = 'btn btn-sm btn-outline-warning btn-editar';
+            editButton.textContent = 'Editar';
+            editButton.addEventListener('click', () => showModalEdicionComentario(id, comentario, id_personaje));
+            actions.appendChild(editButton);
+        }
+        if (esPropietarioAplicacion || esAdmin) {
+            const deleteButton = document.createElement('button');
+            deleteButton.type = 'button';
+            deleteButton.className = 'btn btn-sm btn-outline-danger';
+            deleteButton.textContent = 'Eliminar';
+            deleteButton.addEventListener('click', () => eliminarComentarioById(id, id_personaje));
+            actions.appendChild(deleteButton);
+        }
+
+        contentColumn.append(heading, text);
+        if (actions.childElementCount > 0) contentColumn.appendChild(actions);
+        row.append(avatarColumn, contentColumn);
+        listItem.appendChild(row);
+        container.appendChild(listItem);
+    });
 }
 
 async function obtenerComentariosByIdPersonaje(idPersonaje) {
-    const res = await fetch(`${api_favorite_character}/getComentariosByIdPersonaje/${idPersonaje}`)
-    const data = await res.json()
-
-    if (res.status != 200) {
-        showAlertError("Ocurrio un error..", "error")
-        return null;
-    } else {
+    try {
+        const res = await fetch(`${api_favorite_character}/getComentariosByIdPersonaje/${idPersonaje}`);
+        const data = await res.json();
+        if (!res.ok) {
+            throw new Error(data.error || 'No se pudieron cargar los comentarios.');
+        }
         return data;
+    } catch (error) {
+        showAlertError(error.message || 'Ocurrió un error cargando los comentarios.', 'error');
+        return [];
+    }
+}
+
+async function agregarComentarioPersonaje(event) {
+    event.preventDefault();
+    const textarea = document.getElementById('nuevo-comentario');
+    const button = document.getElementById('btn-agregar-comentario');
+    const comentario = textarea.value.trim();
+
+    if (!personajeDetalleActual || !comentario) {
+        showAlertError('Escribe un comentario antes de enviarlo.', 'warning');
+        return;
+    }
+
+    button.disabled = true;
+    try {
+        const res = await fetch(`${api_favorite_character}/addComentario`, {
+            method: 'POST',
+            headers: headersAutenticados(),
+            body: JSON.stringify({
+                id_personaje: personajeDetalleActual,
+                comentario
+            })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+            throw new Error(data.error || 'No se pudo guardar el comentario.');
+        }
+
+        textarea.value = '';
+        await showComentariosDetallePersonaje(personajeDetalleActual);
+        showAlertError('Comentario agregado correctamente.', 'success');
+    } catch (error) {
+        showAlertError(error.message || 'Ocurrió un error guardando el comentario.', 'error');
+    } finally {
+        button.disabled = false;
     }
 }
 
 // Función GLOBAL para mostrar el modal
 function showModalEdicionComentario(id, comentario, id_personaje) {
-    // Escapar comillas simples en el texto para evitar errores
-    const textoEscapado = comentario.replace(/'/g, "\\'").replace(/"/g, '&quot;');
-
     // Llenar los campos del modal
     document.getElementById('comentarioId').value = id;
     document.getElementById('textoComentario').value = comentario;
@@ -524,9 +597,7 @@ async function guardarEdicionComentarioPersonaje() {
 
         const res = await fetch(`${api_favorite_character}/actualizarComentario/${idComentario}`, {
             method: 'PUT',
-            headers: {
-                'Content-Type': 'application/json'
-            },
+            headers: headersAutenticados(),
             body: JSON.stringify({
                 nuevo_comentario: nuevoComentario,
             })
@@ -553,9 +624,7 @@ async function eliminarComentarioById(idComentario, idPersonaje) {
     try {
         const res = await fetch(`${api_favorite_character}/deleteComentarioById`, {
             method: 'DELETE',
-            headers: {
-                'Content-Type': 'application/json'
-            },
+            headers: headersAutenticados(),
             body: JSON.stringify({
                 id_comentario: idComentario,
             })
@@ -600,3 +669,121 @@ function showAlertError(message, icon) {
         timer: 1500
     });
 }
+
+function inicializarAutenticacion() {
+    try {
+        const sesionGuardada = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY) || 'null');
+        if (sesionGuardada?.token && sesionGuardada?.usuario) {
+            tokenSesion = sesionGuardada.token;
+            usuarioActual = sesionGuardada.usuario;
+        }
+    } catch {
+        localStorage.removeItem(AUTH_STORAGE_KEY);
+    }
+    actualizarEstadoAutenticacion();
+}
+
+function actualizarEstadoAutenticacion() {
+    const estaAutenticado = Boolean(usuarioActual && tokenSesion);
+    document.getElementById('auth-guest-actions').hidden = estaAutenticado;
+    document.getElementById('auth-user-actions').hidden = !estaAutenticado;
+    document.getElementById('auth-user-label').textContent = estaAutenticado
+        ? usuarioActual.nombre
+        : '';
+    document.getElementById('comment-form').hidden = !estaAutenticado;
+    document.getElementById('comment-login-required').hidden = estaAutenticado;
+}
+
+function headersAutenticados() {
+    const headers = { 'Content-Type': 'application/json' };
+    if (tokenSesion) headers.Authorization = `Bearer ${tokenSesion}`;
+    return headers;
+}
+
+async function guardarSesion(respuesta) {
+    if (!respuesta.token || !respuesta.usuario) {
+        throw new Error('El servidor no devolvió una sesión válida.');
+    }
+    tokenSesion = respuesta.token;
+    usuarioActual = respuesta.usuario;
+    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ token: tokenSesion, usuario: usuarioActual }));
+    actualizarEstadoAutenticacion();
+    if (personajeDetalleActual) {
+        await showComentariosDetallePersonaje(personajeDetalleActual);
+    }
+}
+
+async function iniciarSesion(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    try {
+        const res = await fetch(`${api_favorite_character}/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                username: document.getElementById('login-username').value.trim(),
+                password: document.getElementById('login-password').value
+            })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'No se pudo iniciar sesión.');
+
+        await guardarSesion(data);
+        form.reset();
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalLogin')).hide();
+        showAlertError(`Bienvenido, ${usuarioActual.nombre}.`, 'success');
+    } catch (error) {
+        showAlertError(error.message || 'No se pudo iniciar sesión.', 'error');
+    }
+}
+
+function abrirRegistroDesdeLogin() {
+    const modalLogin = document.getElementById('modalLogin');
+    const modalRegistro = document.getElementById('modalRegistro');
+
+    modalLogin.addEventListener('hidden.bs.modal', () => {
+        bootstrap.Modal.getOrCreateInstance(modalRegistro).show();
+    }, { once: true });
+    bootstrap.Modal.getOrCreateInstance(modalLogin).hide();
+}
+
+async function registrarUsuario(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    try {
+        const res = await fetch(`${api_favorite_character}/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                nombre: document.getElementById('registro-nombre').value.trim(),
+                apellido: document.getElementById('registro-apellido').value.trim(),
+                correo: document.getElementById('registro-correo').value.trim(),
+                telefono: document.getElementById('registro-telefono').value.trim(),
+                username: document.getElementById('registro-username').value.trim(),
+                password: document.getElementById('registro-password').value
+            })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'No se pudo crear la cuenta.');
+
+        await guardarSesion(data);
+        form.reset();
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalRegistro')).hide();
+        showAlertError('Tu cuenta está lista. ¡Bienvenido!', 'success');
+    } catch (error) {
+        showAlertError(error.message || 'No se pudo crear la cuenta.', 'error');
+    }
+}
+
+function cerrarSesion() {
+    localStorage.removeItem(AUTH_STORAGE_KEY);
+    usuarioActual = null;
+    tokenSesion = null;
+    actualizarEstadoAutenticacion();
+    if (personajeDetalleActual) {
+        showComentariosDetallePersonaje(personajeDetalleActual);
+    }
+    showAlertError('Sesión cerrada.', 'success');
+}
+
+inicializarAutenticacion();
